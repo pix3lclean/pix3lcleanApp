@@ -29,6 +29,7 @@ select,button{font:inherit}.lang{background:#191728;color:var(--text);border:1px
 .thumb{width:86px;height:86px;border-radius:11px;object-fit:cover;background:#d7dce6}.filename{font-weight:750;overflow-wrap:anywhere;font-size:16px;margin:2px 0 4px}.removed{color:#354052;font-size:14px}.removed b{font-weight:800}.detail{color:#667085;font-size:13px;line-height:1.55;margin-top:5px;overflow-wrap:anywhere}.actions{display:flex;gap:8px;align-items:center;padding-top:3px}.iconbtn{border:0;background:transparent;color:#5c6678;cursor:pointer;font-size:22px;padding:4px}.iconbtn:hover{color:#111827}.notice{margin-top:13px;border-radius:12px;background:#211d30;border:1px solid #403752;padding:13px 15px;color:#c7c1d5;font-size:13px}.notice b{color:#fff}.privacy-note{margin:14px 2px 0;padding:13px 15px;border:1px solid #343047;border-radius:13px;background:#13121e;color:#aaa5ba;font-size:12px;line-height:1.55}.privacy-note strong{display:block;color:#f6f3ff;font-size:13px;margin-bottom:3px}.empty{color:var(--muted);text-align:center;padding:18px;border:1px solid var(--line);border-radius:14px}.footer{text-align:center;color:#77718b;font-size:12px;margin-top:24px}
 @media(max-width:600px){.top-actions{gap:7px}.app-download-btn{font-size:10px;padding:7px 0}.lang{padding:8px 8px}main{margin-top:24px}.top{margin-bottom:35px}.panel{padding:13px}.result{grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:10px}.thumb{width:62px;height:62px}.filename{font-size:14px}.removed{font-size:12px}.detail{font-size:11px}.actions{gap:0}.iconbtn{font-size:19px;padding:2px}}
 .about-minimal{margin:30px auto 18px;padding:22px 18px;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;border:1px solid var(--line,#292929);border-radius:16px;background:var(--panel,#111)}.about-minimal h2{margin:0;font-size:18px;letter-spacing:.08em}.about-minimal .app-download-btn{display:inline-flex;align-items:center;justify-content:center}.about-site{font-size:13px;color:var(--muted,#999);text-decoration:underline;text-underline-offset:3px}
+.intro-apk-download{display:inline-flex;margin-top:16px;text-decoration:none;align-items:center;justify-content:center;}
 </style>
 </head>
 <body>
@@ -63,6 +64,7 @@ select,button{font:inherit}.lang{background:#191728;color:var(--text);border:1px
         <div class="intro-icon" aria-hidden="true">✦</div>
         <h3 data-i18n="capabilitiesTitle">¿Qué puede limpiar PIX3LCLEAN?</h3>
         <p data-i18n="capabilitiesText">Elimina metadatos compatibles de imágenes JPEG, PNG y WebP, incluidos datos EXIF, XMP, IPTC y determinados manifiestos. Las marcas de agua integradas directamente en los píxeles, como SynthID, no se eliminan.</p>
+        <a class="app-download-btn intro-apk-download" id="apkDownloadIntro" href="https://github.com/you888creator/pix3lclean/releases/tag/pix3lclean" data-i18n="appButton">Descarga la APK aquí</a>
       </article>
     </div>
     <div class="intro-navigation">
@@ -104,12 +106,11 @@ $('#introNext').addEventListener('click',()=>showIntroSlide(introIndex+1));
 $('#comparisonContinue').addEventListener('click',()=>comparisonNotice.remove());
 showIntroSlide(0);
 
-// Resolve the APK asset from this GitHub release so the button downloads the file itself.
-const apkButton=$('#apkDownload'),apkStatus=$('#downloadStatus');
-apkButton.addEventListener('click',async ev=>{
+// Both APK links use the same direct-download handler.
+const apkButtons=[$('#apkDownload'),$('#apkDownloadIntro')].filter(Boolean),apkStatus=$('#downloadStatus');
+apkButtons.forEach(apkButton=>apkButton.addEventListener('click',async ev=>{
   ev.preventDefault();
-  const original=apkButton.textContent;
-  apkButton.style.pointerEvents='none';
+  apkButtons.forEach(button=>button.style.pointerEvents='none');
   apkStatus.textContent=$('#lang').value==='en'?'Preparing APK download…':'Preparando la descarga del APK…';
   try{
     const response=await fetch('https://api.github.com/repos/you888creator/pix3lclean/releases/tags/pix3lclean',{headers:{'Accept':'application/vnd.github+json'}});
@@ -122,8 +123,8 @@ apkButton.addEventListener('click',async ev=>{
   }catch(error){
     apkStatus.textContent=$('#lang').value==='en'?'Could not retrieve the APK automatically. Opening the release page…':'No se pudo obtener el APK automáticamente. Abriendo la página de la release…';
     window.location.href='https://github.com/you888creator/pix3lclean/releases/tag/pix3lclean';
-  }finally{apkButton.style.pointerEvents='auto';}
-});
+  }finally{apkButtons.forEach(button=>button.style.pointerEvents='auto');}
+}));
 
 const translations={
 es:{comparisonTitle:"PIX3LCLEAN",slide1Intro:"Mira la diferencia antes y después de utilizar PIX3LCLEAN.",capabilitiesTitle:"¿Qué puede limpiar PIX3LCLEAN?",capabilitiesText:"Elimina metadatos compatibles de imágenes JPEG, PNG y WebP, incluidos datos EXIF, XMP, IPTC y determinados manifiestos. Las marcas de agua integradas directamente en los píxeles, como SynthID, no se eliminan.",comparisonBefore:"ANTES",comparisonBeforeText:"La aplicación muestra «Contenido de IA».",comparisonAfter:"DESPUÉS",comparisonAfterText:"No aparece después de utilizar la web PIX3LCLEAN.",comparisonContinue:"Entrar a PIX3LCLEAN",appButton:"Descarga la APK aquí",eyebrow:"LIMPIA LOS METADATOS DE IA",title:"Elimina metadatos de IA de tus imágenes",subtitle:"Elimina la información que puede revelar que una imagen fue creada con inteligencia artificial. Limpia tus imágenes antes de compartirlas en Instagram y otras redes. Todo se procesa en tu dispositivo.",dropTitle:"Arrastra tus imágenes aquí",dropSub:"o selecciónalas desde tu dispositivo",choose:"Elegir imágenes",formats:"JPEG, PNG o WebP · Puedes seleccionar varias",notice:"<b>Importante:</b> las marcas de agua integradas directamente en los píxeles (por ejemplo, SynthID) no son metadatos y no se eliminan. Si una imagen declara esa marca en su manifiesto, te lo indicaremos.",footer:"© 2026 PIX3LCLEAN. Todos los derechos reservados.",officialSite:"Sitio oficial",photoPrivacyTitle:"¿Qué pasa con tus fotos?",photoPrivacyText:"Tus imágenes se procesan directamente en tu dispositivo. No se suben ni se almacenan en ningún servidor. PIX3LCLEAN elimina metadatos compatibles que pueden revelar que una imagen fue creada o editada con inteligencia artificial.",removed:"Quitado:",said:"Decía:",download:"Descargar imagen limpia",none:"No se encontraron metadatos compatibles para eliminar.",clean:"Sin metadatos detectables",c2pa:"manifiesto C2PA",exif:"datos EXIF",xmp:"datos XMP",iptc:"datos IPTC",comment:"comentario",text:"texto de imagen",other:"bloque de metadatos",warning:"La marca SynthID puede seguir presente dentro de los píxeles. Eliminar el manifiesto no elimina esa marca.",generic:"Metadatos de imagen",error:"No se pudo procesar este archivo.",size:"KB"},
