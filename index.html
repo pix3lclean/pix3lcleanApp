@@ -12,7 +12,7 @@ main{width:min(920px,calc(100% - 32px));margin:48px auto 80px}.top{display:flex;
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.04em;font-size:18px}.logo{width:42px;height:42px;border-radius:12px;object-fit:cover;display:block;box-shadow:0 0 18px #19d8df55}
 select,button{font:inherit}.lang{background:#191728;color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:10px}
 
-/* First-visit comparison notice */
+
 .comparison-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:#05050bdc;backdrop-filter:blur(9px)}
 .comparison-dialog{width:min(680px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:#171525;border:1px solid #37324d;border-radius:20px;padding:18px;box-shadow:0 24px 90px #0009}
 .comparison-head{text-align:center;margin-bottom:14px}.comparison-head h2{font-size:21px;line-height:1.2;margin:0 0 6px}.comparison-head p{font-size:12px;color:var(--muted);margin:0}
@@ -105,8 +105,6 @@ $('#introPrev').addEventListener('click',()=>showIntroSlide(introIndex-1));
 $('#introNext').addEventListener('click',()=>showIntroSlide(introIndex+1));
 $('#comparisonContinue').addEventListener('click',()=>comparisonNotice.remove());
 showIntroSlide(0);
-
-// Both APK links use the same direct-download handler.
 const apkButtons=[$('#apkDownload'),$('#apkDownloadIntro')].filter(Boolean),apkStatus=$('#downloadStatus');
 apkButtons.forEach(apkButton=>apkButton.addEventListener('click',async ev=>{
   ev.preventDefault();
@@ -155,7 +153,6 @@ if(file.type==='image/webp'){let ab=await cleaned.arrayBuffer(),a=new Uint8Array
 if(r.orientation){try{let bmp=await createImageBitmap(file,{imageOrientation:'from-image'}),canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;canvas.getContext('2d').drawImage(bmp,0,0);bmp.close();cleaned=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.95))}catch(e){}}
 let url=URL.createObjectURL(cleaned),thumb=URL.createObjectURL(file),info={removed:r.removed};card.innerHTML=`<img class="thumb" src="${thumb}" alt=""><div><div class="filename">${esc(file.name)}</div><div class="dynamic" data-info='${JSON.stringify(info).replace(/'/g,'&#39;')}'>${renderInfo(info)}</div></div><div class="actions"><a class="iconbtn" href="${url}" download="${esc(file.name.replace(/\.[^.]+$/,'')+'-clean.'+file.name.split('.').pop())}" title="${t('download')}" aria-label="${t('download')}">↓</a><button class="iconbtn" title="Remove" aria-label="Remove" onclick="this.closest('.result').remove()">×</button></div>`;
 }catch(e){card.innerHTML=`<div></div><div class="filename">${esc(file.name)}<div class="detail">${t('error')}</div></div><div class="actions"><button class="iconbtn" onclick="this.closest('.result').remove()">×</button></div>`}}
-// Keep image selection inside the page: never submit/navigate when the picker is used.
 const fileInput=$('#files'),chooseButton=$('#choose');
 chooseButton.type='button';
 chooseButton.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();fileInput.click()});
@@ -163,11 +160,9 @@ fileInput.addEventListener('click',ev=>ev.stopPropagation());
 fileInput.addEventListener('change',ev=>{
   ev.preventDefault();ev.stopPropagation();
   const selected=Array.from(fileInput.files||[]);
-  // Reset immediately so selecting the same image again also works.
   fileInput.value='';
   selected.filter(file=>/^image\/(jpeg|png|webp)$/i.test(file.type)).forEach(file=>{processFile(file)});
 });
-// Protect against accidental form submissions if the page is embedded in a host form.
 document.addEventListener('submit',ev=>{ev.preventDefault();ev.stopPropagation()},true);
 const drop=$('#drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>[...e.dataTransfer.files].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)).forEach(processFile));
 </script>
